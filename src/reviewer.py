@@ -4,7 +4,6 @@ import chromadb
 import streamlit as st
 from groq import Groq
 
-
 # ==========================================================
 # GROQ CLIENT
 # ==========================================================

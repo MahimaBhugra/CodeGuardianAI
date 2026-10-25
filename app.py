@@ -78,6 +78,9 @@ if not st.session_state.authenticated:
         <style>
         .stApp {{ background: {bg}; color: {fg}; }}
         header[data-testid="stHeader"] {{ background: {bg}; }}
+        div[data-testid="stToolbar"] {{ display: none !important; }}
+        .stDeployButton {{ display: none !important; }}
+        #MainMenu {{ display: none !important; }}
         .auth-brand {{ color: #16a34a; text-align: center; font-size: 2rem;
                       font-weight: 800; margin-top: 1rem; }}
         .auth-subtitle {{ color: {muted}; text-align: center; margin-bottom: 1.1rem; }}
@@ -160,7 +163,7 @@ if not st.session_state.authenticated:
                         st.code(f"{type(e).__name__}: {error_detail}")
                         st.caption("Check whether the email is already registered and the password meets your Supabase requirements.")
 
-    st.caption("Never submit real passwords, API keys, or other secrets in code-review requests.")
+    
     st.stop()
 
 
@@ -266,11 +269,26 @@ header[data-testid="stHeader"] {
 
     background: #050505;
 
-    height: 3.5rem;
+    height: 0 !important;
 
 }
 
+/* Hide Streamlit's in-app toolbar, menu, and Deploy control where supported. */
+div[data-testid="stToolbar"] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+}
 
+.stDeployButton {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+#MainMenu {
+    display: none !important;
+    visibility: hidden !important;
+}
 
 .stAppViewContainer .main .block-container {
 
