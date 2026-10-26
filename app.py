@@ -24,25 +24,28 @@ st.set_page_config(
 )
 
 
-# =====================================================
-# SUPABASE AUTHENTICATION
-# =====================================================
+# *******************************
+# SUPABASE AUTHENTICATION       #
+# *******************************
 
+#supabase is the python library used to communicate with supabase
+#creates a client object that allows your application to interact with Supabase services, such as Authentication and PostgreSQL.
 from supabase import create_client
 
 
 def get_supabase_client():
     """Create a fresh client so one user's auth session is never shared with another."""
     return create_client(
-        st.secrets["SUPABASE_URL"],
-        st.secrets["SUPABASE_PUBLISHABLE_KEY"],
+        st.secrets["SUPABASE_URL"], #Project URL
+        st.secrets["SUPABASE_PUBLISHABLE_KEY"], #Published Key used to connect to supabase
     )
+
 
 
 def remember_auth_session(auth_response):
     """Keep the current user's Supabase tokens in this Streamlit session."""
-    session = auth_response.session
-    user = auth_response.user
+    session = auth_response.session #contains authentication-session information and tokens.
+    user = auth_response.user #contains information about the authenticated account.
     if not session or not user:
         return False
     st.session_state.authenticated = True
@@ -55,6 +58,7 @@ def remember_auth_session(auth_response):
 
 
 # Keep authentication separate from the code-review backend.
+#Initializing the session state
 if "authenticated" not in st.session_state:
     st.session_state.authenticated = False
 if "user_email" not in st.session_state:
@@ -838,9 +842,9 @@ hr {
 
 # Keep all navigation items aligned on one horizontal row.
 nav_brand, nav_user, nav_home, nav_history, nav_logout = st.columns(
-    [2.4, 2.4, 0.8, 0.9, 0.8],
+    [2.4, 2.4, 0.8, 0.9, 0.8], #these numbers tell the width value
     vertical_alignment="center",
-    gap="small",
+    gap="small", #spacing between columns
 )
 
 with nav_brand:
@@ -1186,7 +1190,7 @@ if st.session_state.page == "home":
 
             st.session_state.page = "reviewer"
 
-            st.rerun()
+            st.rerun()#it refreshes your Streamlit application's execution so that the latest changes become visible
 
 
 
@@ -1242,7 +1246,7 @@ elif st.session_state.page == "history":
                 else:
                     st.markdown(review_text)
                 if st.button("Delete this review", key=f"delete_review_{row['id']}"):
-                    try:
+                    try: 
                         delete_review(row["id"])
                         st.success("Review deleted.")
                         st.rerun()
@@ -1481,7 +1485,7 @@ elif st.session_state.page == "reviewer":
 
             st.session_state.review_result = None
 
-            st.rerun()
+            st.rerun() #it refreshes your Streamlit application's execution so that the latest changes become visible
 
 
 

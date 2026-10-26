@@ -1,35 +1,32 @@
+#reviewer.py is the core AI-processing module.It is responsible for analysing the submitted source code, retrieving relevant coding guidelines, communicating with the LLM through the Groq API, and returning the generated review.
+
+#chromadb is the Python library for ChromaDB.
 
 import os
 import chromadb
 import streamlit as st
 from groq import Groq
 
-# ==========================================================
-# GROQ CLIENT
-# ==========================================================
-
+#initialize the Groq client. The client allows your Python application to communicate with the Groq API.Variable client_groq storing the Groq client.Groq() is the client class provided by the Groq Python SDK.
 client_groq = Groq(
     api_key=st.secrets["GROQ_API_KEY"]
 )
 
 
-# ==========================================================
-# CHROMADB SETUP
-# ==========================================================
-
+#PersistentClient() creates a client that saves its data to disk.
+#Specifies the local directory where ChromaDB stores its persistent data.
 chroma_client = chromadb.PersistentClient(
     path="chroma_db"
 )
 
+#store data inside code_review_knowledge
 collection = chroma_client.get_or_create_collection(
     name="code_review_knowledge"
 )
 
 
-# ==========================================================
-# BUILD KNOWLEDGE BASE IF EMPTY
-# ==========================================================
-
+#len(documents) returns the number of documents successfully loaded.
+#[:len(documents)] selects that many IDs from the beginning of the ID list.
 if collection.count() == 0:
 
     documents = []
@@ -56,6 +53,7 @@ if collection.count() == 0:
 
         collection.add(
             documents=documents,
+            #Provides a unique identifier for each document.
             ids=[
                 "coding_standards",
                 "security_guidelines",
@@ -64,41 +62,40 @@ if collection.count() == 0:
         )
 
 
-# ==========================================================
+
 # CODE REVIEW FUNCTION
-# ==========================================================
+#user_code is the parameter that receives the source code submitted by the user.
 
 def review_code(user_code):
 
-    # ------------------------------------------------------
+    
     # Validate input
-    # ------------------------------------------------------
+    #if a user submits an empty string or only spaces, the function returns the message without calling ChromaDB or Groq.
 
     if not user_code or not user_code.strip():
 
         return "Please provide some code to review."
 
 
-    # ------------------------------------------------------
     # RAG RETRIEVAL
-    # ------------------------------------------------------
-
+    #This is the retrieval step of Retrieval-Augmented Generation (RAG).
+    #query_texts=[user_code] uses the submitted source code as the query text. It is placed in a list because the method accepts one or more query texts.
     results = collection.query(
         query_texts=[user_code],
-        n_results=3
+        n_results=3 #requests up to three matching documents.
     )
 
     documents = results.get(
-        "documents",
+        "documents",#is a fallback value if the key is missing.
         [[]]
     )[0]
 
-    context = "\n\n".join(documents)
+    context = "\n\n".join(documents) #This joins the retrieved documents into a single string, separating each document with two newline characters.
 
 
-    # ------------------------------------------------------
+    
     # PROMPT
-    # ------------------------------------------------------
+ 
 
     prompt = f"""
 You are CodeGuardian AI, a precise and conservative
@@ -277,16 +274,20 @@ CORRECTED_CODE:
 """
 
 
-    # ======================================================
+    
     # GROQ REQUEST
-    # ======================================================
+    #Sending code review prompt to GROQ API
 
     try:
 
+        #This line sends a request to the Groq API to generate a response from an AI language model.
+        #response variable stores the response returned by the API
         response = client_groq.chat.completions.create(
 
             model="openai/gpt-oss-120b",
 
+            #The messages list contains the instructions and information sent to the AI model.
+            #The system message defines how the AI should behave while reviewing code.
             messages=[
                 {
                     "role": "system",
@@ -299,22 +300,22 @@ CORRECTED_CODE:
                         "actually present in the submitted code."
                     )
                 },
+
+                #This sends the actual review prompt to the model.
                 {
                     "role": "user",
                     "content": prompt
                 }
             ],
 
+            #Temperature controls how varied or creative the AI's answers can be.A temperature of 0.1 mean that it will give to the point concise answer
             temperature=0.1,
 
+            #Maximum response length i.e How much the AI is allowed to write
             max_completion_tokens=1800
         )
 
-
-        # --------------------------------------------------
-        # RETURN RESPONSE
-        # --------------------------------------------------
-
+        #Accesses the text generated by the model.
         return response.choices[0].message.content
 
 
