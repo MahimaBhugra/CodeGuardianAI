@@ -14,7 +14,7 @@ Bugs and logical errors
 Security vulnerabilities
 Poor coding practices
 Performance issues
-Code maintainability
+Code Maintainability
 
 Manual code reviews can be time-consuming and inconsistent.
 
